@@ -9,13 +9,20 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   MODEL_CACHE_KEY: tinyasr-models-c2e03f26-v1
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: always
 
 jobs:
   build-windows:
     name: Windows Setup (.exe)
     runs-on: windows-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +63,7 @@ jobs:
   build-linux-packages:
     name: Linux (.deb, .rpm, .AppImage)
     runs-on: ubuntu-22.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -123,6 +131,7 @@ jobs:
   build-arch:
     name: Arch Linux (.pkg.tar.zst)
     runs-on: ubuntu-22.04
+    timeout-minutes: 35
     container:
       image: archlinux:latest
     steps:
@@ -135,6 +144,8 @@ jobs:
             python \
             curl \
             gzip \
+            zstd \
+            which \
             webkit2gtk-4.1 \
             gtk3 \
             libayatana-appindicator \
