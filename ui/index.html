@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>Voice Typer</title>
+<title>تایپ صوتی</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -10,22 +10,34 @@
 <div id="island">
   <div class="view" data-view="recording">
     <span class="rec-dot"></span>
-    <div id="bars">
+    <span class="status-label">در حال ضبط</span>
+    <div id="bars" dir="ltr">
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
-    <span id="rec-time">0.0s</span>
-    <span class="dim">Esc</span>
+    <span id="rec-time" dir="ltr">0.0s</span>
+    <span class="hint-chip">Esc لغو</span>
+  </div>
+
+  <div class="view" data-view="loading">
+    <span class="spinner"></span>
+    <span class="strong" id="load-msg">در حال بارگذاری مدل...</span>
   </div>
 
   <div class="view" data-view="processing">
     <span class="spinner"></span>
-    <span class="strong">Recognizing...</span>
+    <span class="strong" id="proc-msg">در حال تبدیل...</span>
+    <span class="engine-chip" id="proc-chip">آفلاین</span>
   </div>
 
-  <div class="view" data-view="error" id="err-view" title="Click to retry">
+  <div class="view" data-view="done">
+    <span class="done-dot">✓</span>
+    <span class="strong" id="done-msg">در کلیپ‌بورد کپی شد</span>
+  </div>
+
+  <div class="view" data-view="error" id="err-view" title="برای تلاش مجدد کلیک کنید">
     <span class="err-dot">!</span>
-    <span id="err-msg">Error</span>
-    <span class="retry-tag">Retry</span>
+    <span id="err-msg">خطا در پردازش</span>
+    <span class="retry-tag">تلاش مجدد</span>
   </div>
 </div>
 <script src="app.js"></script>

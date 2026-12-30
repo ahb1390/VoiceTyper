@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=تایپ صوتی
+Name[en]=Voice Typer
+Comment=تبدیل گفتار به متن فارسی و انگلیسی (آفلاین TinyASR و ابری)
+Comment[en]=Cross-platform Persian and English speech-to-text (Offline TinyASR & Cloud)
+Exec=voice-typer
+Icon=voice-typer
+Terminal=false
+Type=Application
+Categories=Utility;AudioVideo;Accessibility;
+StartupNotify=false

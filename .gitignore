@@ -1,10 +1,20 @@
-# Rust / Tauri build outputs
+# Build artifacts
 src-tauri/target/
 target/
+dist/
+dist-arch/
+*.pkg.tar.zst
 
-# OS & Editor files
+# Downloaded offline models (fetched automatically in CI / scripts/download-models.py)
+src-tauri/resources/models/*
+!src-tauri/resources/models/.gitkeep
+.cache/
+
+# Logs and local files
+*.log
+*.tmp
+__pycache__/
+*.pyc
+node_modules/
 .DS_Store
 Thumbs.db
-*.log
-.vscode/
-.idea/

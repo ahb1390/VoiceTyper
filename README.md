@@ -1,96 +1,138 @@
-<div align="center">
+<div align="center" dir="rtl">
 
-# Voice Typer
+# تایپ صوتی (Voice Typer)
 
-### Speak naturally. Type instantly.
+### صحبت کن؛ همان لحظه تایپ می‌شود.
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-0078D4?style=for-the-badge&logo=windows&logoColor=white)](#installation)
-[![Built With](https://img.shields.io/badge/Rust-Tauri%20v2-orange?style=for-the-badge&logo=rust&logoColor=white)](#architecture)
-[![UI](https://img.shields.io/badge/UI-Glassy%20Spring%20HUD-6366f1?style=for-the-badge)](#features)
-[![License](https://img.shields.io/badge/License-Apache%202.0-10b981?style=for-the-badge)](#license)
+**ابزار سبک و چندپلتفرمه تبدیل گفتار به متن (فارسی و انگلیسی) با رابط کاربری کاملاً فارسی، راست‌به‌چپ، شیشه‌ای و هسته دوگانه (آفلاین محلی + ابری).**
 
-**A lightweight, cross-platform speech-to-text desktop utility with a glassy, spring-animated floating pill HUD.**
+[![پلتفرم](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20(deb%20%7C%20rpm%20%7C%20AppImage%20%7C%20Arch)-0078D4?style=for-the-badge)](#نصب)
+[![موتور](https://img.shields.io/badge/Core-Rust%20%2B%20Tauri%20v2%20%2B%20TinyASR-orange?style=for-the-badge)](#معماری-دو-موتوره)
+[![مجوز](https://img.shields.io/badge/License-Apache%202.0-10b981?style=for-the-badge)](LICENSE)
 
 </div>
 
 ---
 
-> [!NOTE]
-> **Voice Typer v2.0** is a complete ground-up rewrite in **Rust + Tauri v2**, featuring a zero-focus-stealing floating pill UI, live audio waveform, and automated builds for both **Windows (`.exe`)** and **Linux (`.deb`)**.
+## ویژگی‌های کلیدی (نسخه ۲.۰)
 
-## ✨ Features
-
-- **Glassy Spring HUD** — A compact, frameless floating pill with `cubic-bezier` spring physics, ambient glow, cross-fade + blur transitions, and a live 7-bar audio waveform.
-- **Bilingual Speech Recognition** — Automatic detection between **Persian (`fa-IR`)** and **English (`en-US`)**, or locked to a single language.
-- **Global Hotkey Modes** — **Hold-to-talk** (`F8`–`F10`, `Pause`, `Insert`) or **Toggle** (`ScrollLock`), plus `Esc` to cancel mid-recording.
-- **Smart Clipboard & Direct Typing** — Automatically restores your previous clipboard after pasting (`Ctrl+V`), or types directly via simulated keyboard input.
-- **Resilient Networking** — Built-in **Auto-Retry** on transient timeouts, clickable **Retry** on the error pill, and **HTTP Proxy** support.
-- **Privacy & Customization** — Optional **Privacy Mode** (disables history & logs), **Custom API Key**, **Mic Gain**, **Pill Position** (Bottom/Top), and **Accent Themes** (Blue, Emerald, Violet).
+- **رابط کاربری ۱۰۰٪ فارسی (RTL)** با فونت آفلاین **Vazirmatn** (بدون نیاز به اینترنت یا فونت سیستمی).
+- **هسته دوگانه قابل انتخاب از UI و فایل تنظیمات**:
+  1. **موتور آفلاین محلی — تلگرام TinyASR (پیش‌فرض):**
+     مدل‌های **فارسی (`fa.tzf`)**، **انگلیسی (`en-ru-uk.tzf`)**، **تشخیص گفتار/سکوت (`silero_vad.onnx`)**، **تشخیص خودکار زبان (`tinylid.bin`)** و **پاراگراف‌بندی خودکار (`tinypar.tpar`)** مستقیماً داخل فایل نصبی برنامه قرار می‌گیرند. پس از نصب، **هیچ دانلود یا اینترنتی لازم نیست**.
+  2. **موتور ابری — Google Speech API v2:**
+     پشتیبانی از کلید API دلخواه، Endpoint سفارشی، پراکسی `HTTP / SOCKS5`، ارسال موازی فارسی و انگلیسی در حالت خودکار، جمع‌آوری کامل تمام بخش‌های جمله و گزینه سوییچ خودکار در صورت خطای موتور آفلاین.
+- **خروجی کامل برای ویندوز و لینوکس (ساخت خودکار در GitHub Actions)**:
+  - **ویندوز:** فایل نصب `.exe` (NSIS)
+  - **دبیان‌بیس‌ها (Ubuntu / Debian / Mint / Pop!_OS):** بسته `.deb`
+  - **ردهت‌بیس‌ها (Fedora / RHEL / Alma / Rocky):** بسته `.rpm`
+  - **همه توزیع‌های لینوکس:** فایل قابل اجرای `.AppImage`
+  - **آرچ و آرچ‌بیس‌ها (Arch / Manjaro / EndeavourOS):** بسته `.pkg.tar.zst` + فایل `packaging/arch/PKGBUILD`
+- **نوار شناور شیشه‌ای (Glassy Floating Pill HUD):** بدون گرفتن فوکوس پنجره فعال، با موج صوتی زنده، انیمیشن spring، نمایش وضعیت بارگذاری مدل و موتور فعال (`آفلاین` / `ابری`)، دکمه **تلاش مجدد** روی خطا و حفظ تم رنگی انتخاب‌شده در تمام وضعیت‌ها.
+- **مدیریت کامل صدا و کلید میانبر:**
+  - پشتیبانی از تمام فرمت‌های صوتی میکروفون (`F32`, `I16`, `U16`, `I32`, `F64`)
+  - انتخاب میکروفون ورودی و اسلایدر تقویت صدا (`Mic Gain`: 50% تا 300%)
+  - نمونه‌برداری دقیق ضد-Aliasing به 16kHz (موتور `tinyasr::lid::resample`)
+  - حالت نگه‌داشتن (`Hold`) و تعویضی (`Toggle`) برای کلید میانبر + `Esc` برای لغو
+- **چسباندن هوشمند و Snippets:**
+  - ارسال کلید مجازی مستقل از چیدمان زبان در ویندوز (`Key::V`) و پشتیبانی `wtype` در لینوکس Wayland
+  - بازگردانی ایمن کلیپ‌بورد قبلی با تأخیر قابل تنظیم (بدون پاک کردن کپی جدید کاربر)
+  - قوانین جایگزینی خودکار متن (`مخفف=متن کامل`)
+  - تاریخچه دیکته‌ها، آمار واقعی (محافظت‌شده در برابر بازنویسی تنظیمات) و حالت حریم خصوصی
 
 ---
 
-## 🏗️ Architecture
+## معماری دو موتوره
 
 ```mermaid
 flowchart LR
-    A[Global Hotkey - rdev] --> B[Audio Capture - cpal 16kHz]
-    B --> C[Live Waveform - Tauri Events]
-    B --> D[Speech API - reqwest + Retry]
-    D --> E{Language Check}
-    E -->|fa-IR / en-US| F[Smart Paste - arboard + enigo]
-    D -->|Error| G[Glassy Pill + Retry]
+    A[کلید میانبر / دکمه ضبط] --> B[ضبط میکروفون cpal]
+    B --> C[Resample ضد-Aliasing به 16kHz]
+    C --> D{موتور فعال در settings.json}
+    D -->|local - پیش‌فرض| E[TinyASR تلگرام<br/>fa.tzf / en-ru-uk.tzf / TinyLID / Silero VAD / TinyPar]
+    D -->|cloud| F[Google Speech API v2<br/>ارسال موازی + پراکسی HTTP/SOCKS5]
+    E --> G[نرمال‌سازی فارسی + Snippets]
+    F --> G
+    G --> H[Paste هوشمند / تایپ مستقیم]
 ```
 
 ---
 
-## ⌨️ Hotkey Reference
+## پیکربندی فایلی (`settings.json`)
 
-| Key | Mode | Behavior |
-| :--- | :--- | :--- |
-| `F9` *(default)*, `F8`, `F10` | **Hold-to-talk** | Hold while speaking, release to recognize & type |
-| `Pause`, `Insert` | **Hold-to-talk** | Hold while speaking, release to recognize & type |
-| `Scroll Lock` | **Toggle** | Press once to start, press again to stop |
-| `Esc` | **Cancel** | Immediately aborts recording without sending audio |
+برنامه در اولین اجرا فایل `settings.json` را به‌صورت خودکار در مسیر زیر می‌سازد:
+- **لینوکس:** `~/.config/voicetyper/settings.json`
+- **ویندوز:** `%APPDATA%\voicetyper\VoiceTyper\config\settings.json`
+- **حالت پرتابل:** اگر فایل `voicetyper.config.json` کنار فایل اجرایی باشد، از همان خوانده می‌شود.
+
+مثال:
+```json
+{
+  "engine": "local",
+  "cloud_fallback": false,
+  "lang_mode": 0,
+  "local_beam": 4,
+  "local_threads": 0,
+  "preload_model": true,
+  "use_tinypar": true,
+  "hotkey": "F9",
+  "custom_api_key": "",
+  "proxy_url": "socks5://127.0.0.1:10808"
+}
+```
+> متغیرهای محیطی پشتیبانی‌شده:
+> - `VOICETYPER_ENGINE=local` یا `cloud`
+> - `VOICETYPER_API_KEY=...` (برای حالت ابری بدون ذخیره کلید در فایل)
+> - `VOICETYPER_MODELS_DIR=/path/to/models`
 
 ---
 
-## 📦 Installation
+## نصب
 
-Download the latest build for your OS from **GitHub Actions Artifacts** or **Releases**:
+آخرین خروجی‌ها را از بخش **GitHub Actions Artifacts** یا **Releases** دانلود کنید:
 
-- **Windows**: Run `Voice Typer_2.0.0_x64-setup.exe`
-- **Linux (Debian / Ubuntu)**:
+- **ویندوز:** فایل `Voice Typer_2.0.0_x64-setup.exe` را اجرا کنید.
+- **دبیان / اوبونتو / مینت:**
   ```bash
   sudo dpkg -i voice-typer_2.0.0_amd64.deb
   sudo apt-get install -f
   ```
-
-> [!TIP]
-> Right-click the **Voice Typer** icon in the system tray and select **Settings...** to customize your hotkey, language, theme, proxy, or microphone gain.
+- **فدورا / ردهت:**
+  ```bash
+  sudo dnf install ./voice-typer-2.0.0-1.x86_64.rpm
+  ```
+- **AppImage (همه توزیع‌های لینوکس):**
+  ```bash
+  chmod +x voice-typer_2.0.0_amd64.AppImage
+  ./voice-typer_2.0.0_amd64.AppImage
+  ```
+- **آرچ / مانجارو / EndeavourOS:**
+  ```bash
+  sudo pacman -U voice-typer-2.0.0-1-x86_64.pkg.tar.zst
+  ```
+  یا ساخت مستقیم از سورس با `packaging/arch/PKGBUILD`:
+  ```bash
+  cd packaging/arch && makepkg -si
+  ```
 
 ---
 
-<details>
-<summary><b>🛠️ Build from Source (Developers)</b></summary>
+## ساخت از سورس (توسعه‌دهندگان)
 
-### Prerequisites
-- **Rust** (`stable`)
-- **Tauri CLI**: `cargo install tauri-cli --locked`
-- **Linux only**: `libwebkit2gtk-4.1-dev`, `libasound2-dev`, `libxdo-dev`, `libappindicator3-dev`, `librsvg2-dev`, `patchelf`
-
-### Build Commands
 ```bash
-# Windows (.exe NSIS installer)
-cargo tauri build --bundles nsis
+# ۱) دانلود و راستی‌آزمایی SHA-256 مدل‌های آفلاین TinyASR
+python3 scripts/download-models.py
 
-# Linux (.deb package)
-cargo tauri build --bundles deb
+# ۲) ساخت با Tauri CLI
+cargo tauri build --bundles nsis             # ویندوز
+cargo tauri build --bundles deb,rpm,appimage # لینوکس
 ```
 
-</details>
+> **تذکر درباره کلید API:** در نسخه قبلی مخزن یک کلید API به‌صورت هاردکد داخل سورس بود که در نسخه ۲.۰ به‌دلیل مسائل امنیتی حذف شد. برای استفاده از حالت ابری، کلید API خود را در تب **موتور و تشخیص** یا متغیر `VOICETYPER_API_KEY` وارد کنید.
 
 ---
 
-## 📄 License
+## مجوز
 
-Licensed under the [Apache-2.0 License](LICENSE).
+این پروژه تحت مجوز [Apache-2.0](LICENSE) منتشر شده است.
+موتور گفتار آفلاین بر پایه [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) (مدل‌های [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)) با مجوز `Apache-2.0` و فونت **Vazirmatn** است.

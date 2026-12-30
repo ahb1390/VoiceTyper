@@ -1,138 +1,267 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>Voice Typer — Settings</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { color-scheme: dark; width: 100%; height: 100%; background: transparent; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #f0f2f8; font-size: 13px; overflow: hidden; }
-  .win {
-    width: 100%; height: 100%; border-radius: 16px;
-    background: linear-gradient(180deg, rgba(22, 24, 32, .97), rgba(14, 15, 20, .98));
-    border: 1px solid rgba(255, 255, 255, .1);
-    display: flex; flex-direction: column; overflow: hidden;
-  }
-  .header {
-    height: 48px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
-    background: rgba(255, 255, 255, .03); border-bottom: 1px solid rgba(255, 255, 255, .06);
-    -webkit-app-region: drag;
-  }
-  .header h1 { font-size: 14px; font-weight: 600; }
-  .close-btn {
-    -webkit-app-region: no-drag; width: 28px; height: 28px; border-radius: 8px; border: 0;
-    background: transparent; color: #9ca3af; font-size: 18px; cursor: pointer;
-  }
-  .close-btn:hover { background: rgba(239, 68, 68, .25); color: #fff; }
-  .body { flex: 1; padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-  .sec { font-size: 10.5px; font-weight: 700; letter-spacing: .8px; color: #6b7280; margin-top: 4px; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  select, input[type="text"] {
-    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
-    color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; width: 205px; outline: none;
-  }
-  select option { background: #161820; color: #fff; }
-  label.chk { display: flex; align-items: center; gap: 9px; cursor: pointer; color: #d1d5db; }
-  .stats { font-size: 11.5px; color: #6b7280; margin-top: 4px; }
-  .footer {
-    padding: 12px 20px; border-top: 1px solid rgba(255, 255, 255, .06);
-    display: flex; justify-content: flex-end; gap: 10px;
-  }
-  button.btn {
-    padding: 7px 16px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .06); color: #e5e7eb; font-size: 12.5px; cursor: pointer;
-  }
-  button.btn.primary { background: #3b82f6; border-color: #3b82f6; color: #fff; font-weight: 600; }
-</style>
+<title>تایپ صوتی — تنظیمات</title>
+<link rel="stylesheet" href="settings.css">
 </head>
 <body>
 <div class="win">
-  <div class="header" data-tauri-drag-region>
-    <h1>Voice Typer — Settings</h1>
-    <button class="close-btn" id="close-x">×</button>
-  </div>
-  <div class="body">
-    <div class="sec">HOTKEY &amp; RECOGNITION</div>
-    <div class="row"><span>Hotkey</span>
-      <select id="hotkey">
-        <option value="F9">F9 (Hold)</option>
-        <option value="F8">F8 (Hold)</option>
-        <option value="F10">F10 (Hold)</option>
-        <option value="ScrollLock">Scroll Lock (Toggle)</option>
-        <option value="Pause">Pause (Hold)</option>
-        <option value="Insert">Insert (Hold)</option>
-      </select>
+  <header class="header" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region>
+      <div class="brand-dot"></div>
+      <div data-tauri-drag-region>
+        <h1 data-tauri-drag-region>تایپ صوتی</h1>
+        <span class="subtitle" id="version-badge" data-tauri-drag-region>نسخه ۲.۰.۰</span>
+      </div>
     </div>
-    <div class="row"><span>Language</span>
-      <select id="lang_mode">
-        <option value="0">Auto (Persian + English)</option>
-        <option value="1">Persian only (fa-IR)</option>
-        <option value="2">English only (en-US)</option>
-      </select>
+    <div class="header-actions">
+      <button class="chip-btn" id="quick-rec" title="شروع یا توقف ضبط">● ضبط</button>
+      <button class="close-btn" id="close-x" title="بستن">×</button>
     </div>
-    <div class="sec">APPEARANCE</div>
-    <div class="row"><span>Pill Position</span>
-      <select id="pill_pos">
-        <option value="0">Bottom Center</option>
-        <option value="1">Top Center</option>
-      </select>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="engine">موتور و تشخیص</button>
+    <button class="tab" data-tab="audio">کلید و میکروفون</button>
+    <button class="tab" data-tab="behavior">ظاهر و رفتار</button>
+    <button class="tab" data-tab="history">تاریخچه و درباره</button>
+  </nav>
+
+  <main class="body">
+    <!-- تب ۱: موتور و تشخیص -->
+    <section class="panel active" data-panel="engine">
+      <div class="sec">انتخاب هسته تشخیص گفتار</div>
+      <div class="engine-grid">
+        <button type="button" class="engine-card" id="eng-local" data-engine="local">
+          <div class="ec-head">
+            <span class="ec-title">آفلاین محلی (TinyASR)</span>
+            <span class="badge ok">پیش‌فرض</span>
+          </div>
+          <div class="ec-desc">مدل تلگرام (فارسی و انگلیسی) به‌صورت داخلی در برنامه — بدون نیاز به اینترنت.</div>
+        </button>
+        <button type="button" class="engine-card" id="eng-cloud" data-engine="cloud">
+          <div class="ec-head">
+            <span class="ec-title">ابری (Google API)</span>
+            <span class="badge warn">اینترنت</span>
+          </div>
+          <div class="ec-desc">تبدیل ابری مبتنی بر کلید API و پراکسی دلخواه شما.</div>
+        </button>
+      </div>
+      <div class="notice warn hidden" id="env-engine-note">
+        موتور فعال از طریق متغیر محیطی <code>VOICETYPER_ENGINE</code> بازنویسی شده است.
+      </div>
+
+      <div class="row">
+        <label for="lang_mode">زبان تشخیص گفتار</label>
+        <select id="lang_mode">
+          <option value="0">خودکار (فارسی + انگلیسی)</option>
+          <option value="1">فقط فارسی (fa)</option>
+          <option value="2">فقط انگلیسی (en)</option>
+        </select>
+      </div>
+
+      <div class="card" id="local-box">
+        <div class="card-head">
+          <span>مدل‌های آفلاین محلی (TinyASR)</span>
+          <div class="btn-group">
+            <button type="button" class="mini-btn" id="refresh-models">بررسی</button>
+            <button type="button" class="mini-btn" id="open-models-dir">باز کردن پوشه</button>
+          </div>
+        </div>
+        <div class="models-list" id="models-list"></div>
+        <div class="row">
+          <label for="local_beam">دقت تبدیل آفلاین</label>
+          <select id="local_beam">
+            <option value="4">دقت بالا (Beam 4 — پیشنهادی)</option>
+            <option value="2">متعادل (Beam 2)</option>
+            <option value="1">سرعت بالا (Greedy 1)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="local_threads">تعداد رشته‌های پردازش</label>
+          <select id="local_threads">
+            <option value="0">خودکار (بهینه)</option>
+            <option value="1">۱ رشته</option>
+            <option value="2">۲ رشته</option>
+            <option value="4">۴ رشته</option>
+            <option value="6">۶ رشته</option>
+            <option value="8">۸ رشته</option>
+          </select>
+        </div>
+        <label class="chk"><input type="checkbox" id="use_tinypar"> پاراگراف‌بندی خودکار متن‌های طولانی (tinypar)</label>
+        <label class="chk"><input type="checkbox" id="preload_model"> پیش‌بارگذاری مدل در شروع برنامه (سرعت بالاتر)</label>
+      </div>
+
+      <div class="card" id="cloud-box">
+        <div class="card-head">
+          <span>تنظیمات موتور ابری (Google Speech API)</span>
+          <span class="badge muted" id="env-key-badge"></span>
+        </div>
+        <div class="row">
+          <label for="custom_api_key">کلید API</label>
+          <div class="input-with-btn">
+            <input type="password" id="custom_api_key" dir="ltr" placeholder="کلید Google Speech API">
+            <button type="button" class="mini-btn" id="toggle-key">نمایش</button>
+          </div>
+        </div>
+        <div class="row">
+          <label for="proxy_url">پراکسی (HTTP / SOCKS5)</label>
+          <input type="text" id="proxy_url" dir="ltr" placeholder="socks5://127.0.0.1:10808">
+        </div>
+        <div class="row">
+          <label for="cloud_endpoint">آدرس Endpoint دلخواه</label>
+          <input type="text" id="cloud_endpoint" dir="ltr" placeholder="پیش‌فرض Google API v2">
+        </div>
+        <label class="chk"><input type="checkbox" id="cloud_fallback"> در صورت خطای موتور آفلاین، به موتور ابری سوییچ شود</label>
+      </div>
+    </section>
+
+    <!-- تب ۲: کلید و میکروفون -->
+    <section class="panel" data-panel="audio">
+      <div class="sec">کلید میانبر سراسری</div>
+      <div class="row">
+        <label for="hotkey">کلید میانبر</label>
+        <select id="hotkey">
+          <option value="F9">F9 (پیشنهادی)</option>
+          <option value="F8">F8</option>
+          <option value="F10">F10</option>
+          <option value="F7">F7</option>
+          <option value="F6">F6</option>
+          <option value="ScrollLock">Scroll Lock</option>
+          <option value="Pause">Pause</option>
+          <option value="Insert">Insert</option>
+          <option value="ControlRight">Ctrl سمت راست</option>
+          <option value="AltRight">Alt سمت راست</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="hotkey_mode">حالت عملکرد کلید</label>
+        <select id="hotkey_mode">
+          <option value="auto">پیش‌فرض (ScrollLock تعویضی، بقیه نگهداشتنی)</option>
+          <option value="hold">نگه‌داشتن برای ضبط (Hold)</option>
+          <option value="toggle">یک‌بار فشردن برای شروع / توقف (Toggle)</option>
+        </select>
+      </div>
+      <div class="notice info">
+        در حین ضبط می‌توانید کلید <b>Esc</b> را بزنید تا ضبط بدون پردازش لغو شود.
+      </div>
+      <div class="notice warn hidden" id="wayland-note">
+        <b>توجه (Linux Wayland):</b> در نشست Wayland، کلید میانبر سراسری و چسباندن خودکار ممکن است محدود باشند. برای چسباندن بهتر روی Wayland ابزار <code>wtype</code> را نصب کنید یا از دکمه ضبط همین پنجره استفاده کنید.
+      </div>
+
+      <div class="sec">میکروفون و ورودی صدا</div>
+      <div class="row">
+        <label for="input_device">میکروفون ورودی</label>
+        <div class="input-with-btn">
+          <select id="input_device">
+            <option value="">میکروفون پیش‌فرض سیستم</option>
+          </select>
+          <button type="button" class="mini-btn" id="refresh-mics">بروزرسانی</button>
+        </div>
+      </div>
+      <div class="row">
+        <label for="mic_gain_pct">تقویت صدای میکروفون</label>
+        <div class="range-wrap">
+          <input type="range" id="mic_gain_pct" min="50" max="300" step="10">
+          <span class="range-val" id="mic-gain-val" dir="ltr">100%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- تب ۳: ظاهر و رفتار -->
+    <section class="panel" data-panel="behavior">
+      <div class="sec">ظاهر نوار شناور</div>
+      <div class="row">
+        <label for="pill_pos">موقعیت نوار شناور</label>
+        <select id="pill_pos">
+          <option value="0">پایین وسط صفحه</option>
+          <option value="1">بالا وسط صفحه</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>تم رنگی</label>
+        <div class="swatches" id="theme-swatches">
+          <button type="button" class="swatch s0" data-theme="0">آبی</button>
+          <button type="button" class="swatch s1" data-theme="1">زمردی</button>
+          <button type="button" class="swatch s2" data-theme="2">بنفش</button>
+        </div>
+      </div>
+
+      <div class="sec">رفتار چسباندن و حریم خصوصی</div>
+      <label class="chk"><input type="checkbox" id="show_pill"> نمایش نوار شناور وضعیت</label>
+      <label class="chk"><input type="checkbox" id="auto_paste"> چسباندن خودکار متن در محل نشانگر (Ctrl+V)</label>
+      <label class="chk"><input type="checkbox" id="preserve_clipboard"> بازگردانی محتوای قبلی کلیپ‌بورد بعد از چسباندن</label>
+      <label class="chk"><input type="checkbox" id="direct_type"> تایپ مستقیم به‌جای Ctrl+V</label>
+      <label class="chk"><input type="checkbox" id="privacy_mode"> حالت حریم خصوصی (بدون ذخیره تاریخچه و لاگ)</label>
+
+      <div class="row">
+        <label for="paste_delay_ms">تأخیر قبل از Ctrl+V (میلی‌ثانیه)</label>
+        <input type="number" id="paste_delay_ms" dir="ltr" min="20" max="2000" step="10">
+      </div>
+      <div class="row">
+        <label for="clipboard_restore_delay_ms">تأخیر بازگردانی کلیپ‌بورد (میلی‌ثانیه)</label>
+        <input type="number" id="clipboard_restore_delay_ms" dir="ltr" min="150" max="5000" step="50">
+      </div>
+
+      <div class="sec">جایگزینی خودکار متن (Snippets)</div>
+      <textarea id="snippets" rows="4" placeholder="مثال (هر خط یک قانون):&#10;تایپ صوتی=Voice Typer&#10;امضا=با احترام، علی"></textarea>
+    </section>
+
+    <!-- تب ۴: تاریخچه و درباره -->
+    <section class="panel" data-panel="history">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-requests">0</div>
+          <div class="stat-lbl">تعداد تبدیل‌ها</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-words">0</div>
+          <div class="stat-lbl">کل کلمات</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>تاریخچه دیکته‌های اخیر</span>
+          <button type="button" class="mini-btn danger" id="clear-history">پاک کردن</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>پیکربندی فایلی و مسیرها</span>
+          <button type="button" class="mini-btn" id="open-config-dir">باز کردن پوشه تنظیمات</button>
+        </div>
+        <div class="kv">
+          <span>فایل تنظیمات:</span>
+          <code id="config-path" dir="ltr"></code>
+        </div>
+        <div class="kv">
+          <span>پوشه مدل‌ها:</span>
+          <code id="models-dir-path" dir="ltr"></code>
+        </div>
+        <div class="hint-text">
+          می‌توانید موتور فعال را مستقیماً در فایل <code>settings.json</code> با مقدار
+          <code>"engine": "local"</code> (آفلاین) یا <code>"engine": "cloud"</code> (ابری) مشخص کنید.
+        </div>
+      </div>
+
+      <div class="about-line">
+        موتور آفلاین: <b>TinyASR</b> (تلگرام / dkaraush) · مجوز: <b>Apache-2.0</b>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="toast" id="toast"></span>
+    <div class="footer-btns">
+      <button type="button" class="btn" id="cancel">انصراف</button>
+      <button type="button" class="btn primary" id="save">ذخیره تنظیمات</button>
     </div>
-    <div class="row"><span>Accent Theme</span>
-      <select id="theme_id">
-        <option value="0">Electric Blue</option>
-        <option value="1">Emerald</option>
-        <option value="2">Violet</option>
-      </select>
-    </div>
-    <div class="sec">BEHAVIOR</div>
-    <label class="chk"><input type="checkbox" id="show_pill"> Show floating status pill</label>
-    <label class="chk"><input type="checkbox" id="auto_paste"> Auto-paste recognized text (Ctrl+V)</label>
-    <label class="chk"><input type="checkbox" id="preserve_clipboard"> Restore previous clipboard after paste</label>
-    <label class="chk"><input type="checkbox" id="direct_type"> Direct typing mode (instead of Ctrl+V)</label>
-    <label class="chk"><input type="checkbox" id="privacy_mode"> Privacy mode (disable history &amp; log)</label>
-    <div class="row"><span>Custom API Key</span><input type="text" id="custom_api_key" placeholder="Optional"></div>
-    <div class="row"><span>HTTP Proxy</span><input type="text" id="proxy_url" placeholder="http://127.0.0.1:10809"></div>
-    <div class="stats" id="stats"></div>
-  </div>
-  <div class="footer">
-    <button class="btn" id="cancel">Cancel</button>
-    <button class="btn primary" id="save">Save</button>
-  </div>
+  </footer>
 </div>
-<script>
-const { invoke } = window.__TAURI__.core;
-let cur = {};
-invoke("get_settings").then(s => {
-  cur = s;
-  ["hotkey","lang_mode","pill_pos","theme_id","custom_api_key","proxy_url"].forEach(k => {
-    const el = document.getElementById(k);
-    if (el) el.value = s[k];
-  });
-  ["show_pill","auto_paste","preserve_clipboard","direct_type","privacy_mode"].forEach(k => {
-    const el = document.getElementById(k);
-    if (el) el.checked = !!s[k];
-  });
-  document.getElementById("stats").textContent = `Stats: ${s.total_words} words · ${s.total_requests} dictations`;
-});
-document.getElementById("close-x").onclick = () => invoke("close_settings");
-document.getElementById("cancel").onclick = () => invoke("close_settings");
-document.getElementById("save").onclick = async () => {
-  const next = {
-    ...cur,
-    hotkey: document.getElementById("hotkey").value,
-    lang_mode: Number(document.getElementById("lang_mode").value),
-    pill_pos: Number(document.getElementById("pill_pos").value),
-    theme_id: Number(document.getElementById("theme_id").value),
-    show_pill: document.getElementById("show_pill").checked,
-    auto_paste: document.getElementById("auto_paste").checked,
-    preserve_clipboard: document.getElementById("preserve_clipboard").checked,
-    direct_type: document.getElementById("direct_type").checked,
-    privacy_mode: document.getElementById("privacy_mode").checked,
-    custom_api_key: document.getElementById("custom_api_key").value.trim(),
-    proxy_url: document.getElementById("proxy_url").value.trim()
-  };
-  await invoke("save_settings", { newSettings: next });
-  invoke("close_settings");
-};
-</script>
+<script src="settings.js"></script>
 </body>
 </html>
